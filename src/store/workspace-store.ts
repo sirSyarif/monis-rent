@@ -7,16 +7,16 @@ import {
 } from "@/data/products";
 import { type CurrencyCode, getRentalMultiplier } from "@/lib/utils";
 
-interface CanvasItem {
+export interface CanvasItem {
   product: Product;
   quantity: number;
 }
 
 interface WorkspaceState {
-  canvasItems: CanvasItem[];
-  rentalDuration: 1 | 3 | 6 | 12;
   activeCategory: CategorySlug;
+  canvasItems: CanvasItem[];
   currency: CurrencyCode;
+  rentalDuration: 1 | 3 | 6 | 12;
   checkoutOpen: boolean;
   lastAction: string | null;
 
@@ -24,6 +24,8 @@ interface WorkspaceState {
   removeFromCanvas: (productId: number) => void;
   incrementQuantity: (productId: number) => void;
   decrementQuantity: (productId: number) => void;
+  clearCanvas: () => void;
+  
   isInCanvas: (productId: number) => boolean;
   getCanvasQuantity: (productId: number) => number;
   setRentalDuration: (months: 1 | 3 | 6 | 12) => void;
@@ -77,37 +79,42 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   checkoutOpen: false,
   lastAction: null,
 
-  addToCanvas: (product) =>
+  addToCanvas: (product) => {
+    const isDesk = product.slug.includes("desk") || product.tags?.some(t => t.name.toLowerCase() === "desk") || (product.primaryCategory === "furniture" && product.name.toLowerCase().includes("desk"));
+    const isChair = product.slug.includes("chair") || product.tags?.some(t => t.name.toLowerCase() === "chair") || (product.primaryCategory === "furniture" && product.name.toLowerCase().includes("chair"));
+    
     set((state) => {
-      const existing = state.canvasItems.find(
-        (item) => item.product.id === product.id
-      );
+      let nextItems = [...state.canvasItems];
+
+      if (isDesk) {
+         nextItems = nextItems.filter(item => !(item.product.slug.includes("desk") || item.product.tags?.some(t => t.name.toLowerCase() === "desk") || (item.product.primaryCategory === "furniture" && item.product.name.toLowerCase().includes("desk"))));
+      } else if (isChair) {
+         nextItems = nextItems.filter(item => !(item.product.slug.includes("chair") || item.product.tags?.some(t => t.name.toLowerCase() === "chair") || (item.product.primaryCategory === "furniture" && item.product.name.toLowerCase().includes("chair"))));
+      }
+
+      const existing = nextItems.find((item) => item.product.id === product.id);
       if (existing) {
         return {
-          canvasItems: state.canvasItems.map((item) =>
+          canvasItems: nextItems.map((item) =>
             item.product.id === product.id
               ? { ...item, quantity: item.quantity + 1 }
               : item
           ),
-          lastAction: `Added another ${product.name}`,
+          lastAction: `Added ${product.name} to setup`,
         };
       }
-      return {
-        canvasItems: [...state.canvasItems, { product, quantity: 1 }],
-        lastAction: `Added ${product.name}`,
+      return { 
+        canvasItems: [...nextItems, { product, quantity: 1 }],
+        lastAction: `Added ${product.name} to setup`,
       };
-    }),
+    });
+  },
 
   removeFromCanvas: (productId) =>
-    set((state) => {
-      const item = state.canvasItems.find((i) => i.product.id === productId);
-      return {
-        canvasItems: state.canvasItems.filter(
-          (item) => item.product.id !== productId
-        ),
-        lastAction: item ? `Removed ${item.product.name}` : null,
-      };
-    }),
+    set((state) => ({
+      canvasItems: state.canvasItems.filter((item) => item.product.id !== productId),
+      lastAction: "Item removed from setup",
+    })),
 
   incrementQuantity: (productId) =>
     set((state) => ({
@@ -123,20 +130,18 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       const item = state.canvasItems.find((i) => i.product.id === productId);
       if (item && item.quantity <= 1) {
         return {
-          canvasItems: state.canvasItems.filter(
-            (i) => i.product.id !== productId
-          ),
+          canvasItems: state.canvasItems.filter((i) => i.product.id !== productId),
           lastAction: `Removed ${item.product.name}`,
         };
       }
       return {
         canvasItems: state.canvasItems.map((i) =>
-          i.product.id === productId
-            ? { ...i, quantity: i.quantity - 1 }
-            : i
+          i.product.id === productId ? { ...i, quantity: i.quantity - 1 } : i
         ),
       };
     }),
+
+  clearCanvas: () => set({ canvasItems: [] }),
 
   isInCanvas: (productId) => {
     return get().canvasItems.some((item) => item.product.id === productId);
@@ -180,16 +185,20 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   },
 
   applyPreset: (preset) => {
-    const items: CanvasItem[] = [];
-    for (const id of preset.productIds) {
-      const product = ALL_PRODUCTS.find((p) => p.id === id);
-      if (product) {
-        items.push({ product, quantity: 1 });
+    const newCanvasItems: CanvasItem[] = [];
+    
+    preset.productIds.forEach((pid) => {
+      const productItem = ALL_PRODUCTS.find((p) => p.id === pid);
+      if (productItem) {
+        newCanvasItems.push({ product: productItem, quantity: 1 });
       }
-    }
-    set({
-      canvasItems: items,
-      lastAction: `Applied "${preset.name}" preset`,
     });
+
+    if (newCanvasItems.length > 0) {
+      set({
+        canvasItems: newCanvasItems,
+        lastAction: `Applied "${preset.name}" preset`,
+      });
+    }
   },
 }));
