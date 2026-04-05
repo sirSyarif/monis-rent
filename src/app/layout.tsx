@@ -1,38 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
+  subsets: ["latin"],
   variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "monis.rent — Build Your Dream Workspace",
+  title: "Workspace Builder | monis.rent — Rent Your Dream Setup in Bali",
   description:
-    "Design and rent your perfect workspace in Bali. Choose desks, chairs, and accessories — see it live, rent it instantly.",
+    "Build your perfect remote workspace in Bali. Choose monitors, desks, chairs, and accessories — rent monthly with free delivery.",
   keywords: [
+    "rent monitors bali",
     "workspace rental",
-    "Bali",
-    "digital nomad",
-    "desk rental",
-    "chair rental",
-    "coworking",
-    "monis.rent",
+    "remote work bali",
+    "office equipment rental",
+    "monis rent",
   ],
-  openGraph: {
-    title: "monis.rent — Build Your Dream Workspace",
-    description:
-      "Design and rent your perfect workspace in Bali. Interactive builder with live preview.",
-    type: "website",
-  },
 };
 
 export default function RootLayout({
@@ -41,10 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} dark`}>
-      <body className="min-h-screen flex flex-col font-sans antialiased">
-        {children}
-      </body>
+    <html lang="en" className={inter.variable}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
