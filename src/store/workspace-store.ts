@@ -21,6 +21,7 @@ interface WorkspaceState {
   rentalDuration: 1 | 3 | 6 | 12;
   checkoutOpen: boolean;
   lastAction: string | null;
+  activePresetId: string | null;
 
   addToCanvas: (product: Product) => void;
   removeFromCanvas: (productId: number) => void;
@@ -41,6 +42,7 @@ interface WorkspaceState {
   getDiscountedTotal: () => number;
   getItemCount: () => number;
   applyPreset: (preset: PresetConfig) => void;
+  clearLastAction: () => void;
 }
 
 export interface PresetConfig {
@@ -53,22 +55,22 @@ export interface PresetConfig {
 
 export const PRESETS: PresetConfig[] = [
   {
-    id: "minimal",
-    name: "Minimal Setup",
+    id: "essential",
+    name: "Essential setup",
     description: "Essential workspace for focused minds",
     emoji: "🧘",
     productIds: [104, 6, 28, 151],
   },
   {
-    id: "developer_pro",
-    name: "Developer Pro",
+    id: "multitasking",
+    name: "Multitasking setup",
     description: "Dual monitor powerhouse for coders",
     emoji: "💻",
     productIds: [5, 126, 6, 28, 8, 35, 16, 151],
   },
   {
-    id: "startup_desk",
-    name: "Startup Desk",
+    id: "individual",
+    name: "Individual setup",
     description: "Balanced setup for growing teams",
     emoji: "🚀",
     productIds: [63, 6, 7, 8, 9, 16],
@@ -79,9 +81,10 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   canvasItems: [],
   rentalDuration: 1,
   activeCategory: CATEGORY_SLUGS[0],
-  currency: "USD",
+  currency: "IDR",
   checkoutOpen: false,
   lastAction: null,
+  activePresetId: null,
 
   addToCanvas: (product) => {
     const isDesk = product.slug.includes("desk") || product.tags?.some(t => t.name.toLowerCase() === "desk") || (product.primaryCategory === "furniture" && product.name.toLowerCase().includes("desk"));
@@ -110,6 +113,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       return { 
         canvasItems: [...nextItems, { product, quantity: 1, position: { x: 0, y: 0 } }],
         lastAction: `Added ${product.name} to setup`,
+        activePresetId: null, // Customizing breaks preset
       };
     });
   },
@@ -118,6 +122,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     set((state) => ({
       canvasItems: state.canvasItems.filter((item) => item.product.id !== productId),
       lastAction: "Item removed from setup",
+      activePresetId: null,
     })),
 
   incrementQuantity: (productId) =>
@@ -159,7 +164,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       ),
     })),
 
-  clearCanvas: () => set({ canvasItems: [] }),
+  clearCanvas: () => set({ canvasItems: [], activePresetId: null }),
 
   isInCanvas: (productId) => {
     return get().canvasItems.some((item) => item.product.id === productId);
@@ -216,7 +221,10 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       set({
         canvasItems: newCanvasItems,
         lastAction: `Applied "${preset.name}" preset`,
+        activePresetId: preset.id,
       });
     }
   },
+
+  clearLastAction: () => set({ lastAction: null }),
 }));

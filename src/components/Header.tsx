@@ -23,9 +23,6 @@ export default function Header() {
             <h1 className="text-2xl font-extrabold tracking-tight text-black">
               monis
             </h1>
-            <span className="text-xs font-medium text-gray-400 mt-1">
-              workspace builder
-            </span>
           </div>
 
           {/* Right side */}

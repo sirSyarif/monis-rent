@@ -1,6 +1,6 @@
 "use client";
 
-import { useWorkspaceStore } from "@/store/workspace-store";
+import { useWorkspaceStore, PRESETS } from "@/store/workspace-store";
 import { ALL_PRODUCTS, CATEGORY_SLUGS, CATEGORY_LABELS, type Product } from "@/data/products";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
@@ -8,7 +8,7 @@ import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { DraggableItem } from "./DraggableItem";
 
 export default function InteractiveCanvas() {
-  const { canvasItems, addToCanvas, removeFromCanvas, activeCategory, setActiveCategory, currency, setCheckoutOpen, setItemPosition } = useWorkspaceStore();
+  const { canvasItems, addToCanvas, removeFromCanvas, activeCategory, setActiveCategory, currency, setCheckoutOpen, setItemPosition, activePresetId, applyPreset, clearCanvas } = useWorkspaceStore();
 
   const handleAddItem = (product: Product) => {
      addToCanvas(product);
@@ -127,10 +127,21 @@ export default function InteractiveCanvas() {
              backgroundPosition: "center" 
           }}
         >
-           
-           <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center pointer-events-none z-10 w-full drop-shadow-md">
-              <h1 className="text-3xl font-black text-gray-900 tracking-tight">Design Your Workspace!</h1>
-              <p className="text-sm font-medium text-gray-600 mt-1 uppercase tracking-widest">— Create Your Perfect Setup —</p>
+           {/* Floating Package Selector */}
+           <div className="absolute top-8 left-1/2 -translate-x-1/2 z-[100] bg-white rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-gray-100 flex items-center px-16 py-4 gap-16 font-medium text-sm text-gray-700 pointer-events-auto transition-all">
+              {PRESETS.map((preset) => {
+                const isActive = activePresetId === preset.id;
+                return (
+                  <button 
+                    key={preset.id} 
+                    onClick={() => applyPreset(preset)}
+                    className={`relative whitespace-nowrap transition-colors ${isActive ? 'text-[#60A5FA]' : 'hover:text-gray-900'}`}
+                  >
+                    {preset.name}
+                    {isActive && <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#60A5FA] rounded-full" />}
+                  </button>
+                );
+              })}
            </div>
    
            {/* The 3D/Stage wrapper */}
@@ -142,7 +153,7 @@ export default function InteractiveCanvas() {
                    <button onClick={() => removeFromCanvas(deskItem.product.id)} className="absolute top-[10%] right-[10%] w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity" style={{zIndex:99}}>✕</button>
                  </div>
               ) : (
-                 <div className="absolute bottom-[8%] left-1/2 -translate-x-1/2 w-[65%] h-[80px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm">
+                 <div className="absolute bottom-[8%] left-1/3 -translate-x-1/2 w-[65%] h-[80px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm">
                     <span className="bg-white px-4 py-2 rounded shadow-sm opacity-80">+ Pick a Desk from Furniture</span>
                  </div>
               )}
@@ -158,7 +169,7 @@ export default function InteractiveCanvas() {
                     </div>
                  ))}
                  {monitors.length === 0 && deskItem && (
-                    <div className="absolute bottom-0 pointer-events-auto" style={{ left: 'calc(33% - 60px)' }}>
+                    <div className="absolute bottom-20 pointer-events-auto" style={{ left: 'calc(33% - 60px)' }}>
                        <span className="text-gray-400 border border-dashed border-gray-300 bg-white/50 px-4 py-2 rounded-lg font-bold shadow-sm">+ Add Monitor!</span>
                     </div>
                  )}
@@ -193,7 +204,10 @@ export default function InteractiveCanvas() {
               {chairItem ? (
                  <div className="absolute bottom-[-120px] flex items-end justify-center pointer-events-none" style={{ left: 'calc(20% - 210px)', width: '700px', height: '1000px' }}>
                    <img src={getProductImage(chairItem.product)} alt="Chair" className="w-full h-full object-contain object-bottom mix-blend-multiply pointer-events-none" />
-                   <button onClick={() => removeFromCanvas(chairItem.product.id)} className="absolute top-[30%] left-[50%] w-8 h-8 bg-red-500 text-white rounded-full opacity-50 hover:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99, transform: 'translateX(-50%)'}}>✕</button>
+                   {/* Focused hitbox for the chair seat that doesn't overlap the desk items above it */}
+                   <div className="absolute bottom-[100px] w-[250px] h-[250px] pointer-events-auto group flex justify-center items-center">
+                      <button onClick={() => removeFromCanvas(chairItem.product.id)} className="w-10 h-10 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99}}>✕</button>
+                   </div>
                  </div>
               ) : (
                  deskItem && (
@@ -204,11 +218,16 @@ export default function InteractiveCanvas() {
               )}
            </div>
 
-         {/* Bottom Action Footer */}
-         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md rounded-full shadow-xl border border-gray-100 p-2 px-6 flex items-center gap-6 z-50">
-            <div className="text-sm font-bold text-gray-900">
-               {canvasItems.length} Items Selected
-            </div>
+          {/* Bottom Action Footer */}
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md rounded-full shadow-xl border border-gray-100 p-2 px-6 flex items-center gap-6 z-50">
+             <div className="text-sm font-bold text-gray-900 flex items-center">
+                {canvasItems.length} Items Selected
+                {canvasItems.length > 0 && (
+                  <button onClick={clearCanvas} className="ml-4 text-[10px] uppercase font-bold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-full transition-colors">
+                     Reset
+                  </button>
+                )}
+             </div>
             {canvasItems.length > 0 && (
               <button onClick={() => setCheckoutOpen(true)} className="btn-primary py-2 px-8 shadow-md animate-fade-in text-sm uppercase tracking-wide">
                  Ready to Rent?

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Header from "@/components/Header";
 import CategoryBar from "@/components/CategoryBar";
 import ProductSelector from "@/components/ProductSelector";
@@ -10,7 +11,16 @@ import CheckoutModal from "@/components/CheckoutModal";
 import { useWorkspaceStore } from "@/store/workspace-store";
 
 export default function Home() {
-  const { lastAction } = useWorkspaceStore();
+  const { lastAction, clearLastAction } = useWorkspaceStore();
+
+  useEffect(() => {
+    if (lastAction) {
+      const timer = setTimeout(() => {
+        clearLastAction();
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [lastAction, clearLastAction]);
 
   return (
     <div className="min-h-screen bg-page">
@@ -48,7 +58,6 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-2">
               <span className="text-lg font-extrabold text-black">monis</span>
-              <span className="text-xs text-gray-400">workspace builder</span>
             </div>
             <p className="text-xs text-gray-400">
               Powered by{" "}
