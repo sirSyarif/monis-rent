@@ -121,27 +121,29 @@
   }
 
   .category-pill {
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 1.25rem;
     border-radius: 9999px;
     font-size: 0.8125rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.85);
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap;
   }
 
   .category-pill:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.2);
     color: #ffffff;
+    transform: translateY(-1px);
   }
 
   .category-pill-active {
     background: #ffffff !important;
-    color: #111827 !important;
-    font-weight: 600;
+    color: #000000 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
   .sale-badge {
@@ -157,7 +159,8 @@
   }
 
   .gradient-nav {
-    background: linear-gradient(135deg, #f97066 0%, #fbb5a0 50%, #fde68a 100%);
+    background: linear-gradient(90deg, #4c3ba1 0%, #a22668 25%, #f93c3c 50%, #f98b3c 75%, #fde68a 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .quantity-btn {

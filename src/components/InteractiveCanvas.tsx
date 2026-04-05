@@ -4,34 +4,68 @@ import { useWorkspaceStore } from "@/store/workspace-store";
 import { ALL_PRODUCTS, CATEGORY_SLUGS, CATEGORY_LABELS, type Product } from "@/data/products";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
+import { DndContext, DragEndEvent } from "@dnd-kit/core";
+import { DraggableItem } from "./DraggableItem";
 
 export default function InteractiveCanvas() {
-  const { canvasItems, addToCanvas, removeFromCanvas, activeCategory, setActiveCategory, currency, setCheckoutOpen } = useWorkspaceStore();
+  const { canvasItems, addToCanvas, removeFromCanvas, activeCategory, setActiveCategory, currency, setCheckoutOpen, setItemPosition } = useWorkspaceStore();
 
   const handleAddItem = (product: Product) => {
      addToCanvas(product);
   };
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, delta } = event;
+    if (!active) return;
+    
+    const productId = parseInt(active.id as string, 10);
+    const item = canvasItems.find(i => i.product.id === productId);
+    
+    if (item) {
+      const currentPos = item.position || { x: 0, y: 0 };
+      setItemPosition(productId, {
+        x: currentPos.x + delta.x,
+        y: currentPos.y + delta.y,
+      });
+    }
+  };
+
   const productsInView = ALL_PRODUCTS.filter(p => activeCategory === "monitors" ? ["monitors", "computer"].includes(p.primaryCategory) : p.primaryCategory === activeCategory);
 
   // Group canvas items logically for the scene
-  const deskItem = canvasItems.find(i => i.product.slug.includes("desk") || i.product.tags?.some(t => t.name.toLowerCase() === "desk") || (i.product.primaryCategory === "furniture" && i.product.name.toLowerCase().includes("desk")));
+  const deskItem = canvasItems.find(i => i.product.slug.endsWith("-desk"));
   const chairItem = canvasItems.find(i => i.product.slug.includes("chair") || i.product.tags?.some(t => t.name.toLowerCase() === "chair") || (i.product.primaryCategory === "furniture" && i.product.name.toLowerCase().includes("chair")));
   
   // Monitors
   const monitors = canvasItems.filter(i => i.product.primaryCategory === "monitors" && i !== deskItem && i !== chairItem);
-  
-  // Accessories (keyboards, mice, smart home, decor)
-  const accessories = canvasItems.filter(i => i !== deskItem && i !== chairItem && !monitors.includes(i));
 
-  // Determine positions for monitors depending on count
-  const getMonitorPosition = (index: number, total: number) => {
-     if (total === 1) return { left: '50%', transform: 'translateX(-50%)' };
-     if (total === 2) return { left: index === 0 ? '30%' : '70%', transform: 'translateX(-50%)' };
-     if (total === 3) return { left: index === 0 ? '20%' : index === 1 ? '50%' : '80%', transform: 'translateX(-50%)' };
-     // fallback
-     return { left: `${20 + (index * 20)}%`, transform: 'translateX(-50%)' };
+   // Structured Zones — matching actual primaryCategory values (excluding monitors + furniture)
+   const zoneOfficeAcc = canvasItems.filter(i => i.product.primaryCategory === "office-accessories" && i !== deskItem && i !== chairItem);
+   const zoneSmartHome = canvasItems.filter(i => i.product.primaryCategory === "smart-home");
+   const zoneGaming = canvasItems.filter(i => i.product.primaryCategory === "gaming");
+   const zoneHealthFitness = canvasItems.filter(i => i.product.primaryCategory === "health-and-fitness");
+   const zoneAudioVideo = canvasItems.filter(i => i.product.primaryCategory === "audio-and-video");
+   const zoneComputer = canvasItems.filter(i => i.product.primaryCategory === "computer");
+
+  // Determine the best image to showcase in the interactive workshop
+  const getProductImage = (product: Product) => {
+     // Check if we have a specialized local "clean" image for the canvas
+     const localEnhancedSlugs = ['adjustable-wooden-desk', 'electrical-adjustable-desk'];
+     if (localEnhancedSlugs.includes(product.slug)) {
+        return `/images/canvas/${product.slug}.png`;
+     }
+     // Fallback to standard product image
+     return product.images[0];
   };
+
+   // Determine positions for monitors depending on count — uses marginLeft instead of transform to avoid stacking context
+   const getMonitorPosition = (index: number, total: number): React.CSSProperties => {
+      if (total === 1) return { left: '50%', marginLeft: '-140px' };
+      if (total === 2) return { left: index === 0 ? '30%' : '70%', marginLeft: '-140px' };
+      if (total === 3) return { left: index === 0 ? '20%' : index === 1 ? '50%' : '80%', marginLeft: '-140px' };
+      // fallback
+      return { left: `${20 + (index * 20)}%`, marginLeft: '-140px' };
+   };
 
   return (
     <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-page border-t border-gray-100">
@@ -43,7 +77,7 @@ export default function InteractiveCanvas() {
          </div>
 
          {/* Categories Tab Selector */}
-         <div className="flex overflow-x-auto p-2 gap-1 border-b border-gray-100 scrollbar-hide shrink-0">
+         <div className="flex overflow-x-auto p-2 pb-3 gap-1 border-b border-gray-100 shrink-0 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full">
            {CATEGORY_SLUGS.map(slug => (
              <button
                 key={slug}
@@ -58,7 +92,7 @@ export default function InteractiveCanvas() {
          </div>
 
          {/* Product List */}
-         <div className="flex-1 overflow-y-auto p-3 space-y-3">
+         <div className="flex-1 overflow-y-auto p-3 space-y-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
             {productsInView.map((p) => (
                <button
                  key={p.id}
@@ -84,72 +118,91 @@ export default function InteractiveCanvas() {
       </aside>
 
       {/* Main Studio Canvas Configurator */}
-      <main className="relative flex-1 bg-[#F9FAFB] overflow-hidden flex flex-col items-center justify-center">
-         
-         <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center pointer-events-none z-10 w-full">
-            <h1 className="text-3xl font-black text-gray-900 tracking-tight">Design Your Workspace!</h1>
-            <p className="text-sm font-medium text-gray-500 mt-1 uppercase tracking-widest">— Create Your Perfect Setup —</p>
-         </div>
+      <DndContext onDragEnd={handleDragEnd}>
+        <main 
+          className="relative flex-1 overflow-hidden flex flex-col items-center justify-end"
+          style={{ 
+             backgroundImage: "url('/images/canvas/workshop_background-1.png')", 
+             backgroundSize: "cover", 
+             backgroundPosition: "center" 
+          }}
+        >
+           
+           <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center pointer-events-none z-10 w-full drop-shadow-md">
+              <h1 className="text-3xl font-black text-gray-900 tracking-tight">Design Your Workspace!</h1>
+              <p className="text-sm font-medium text-gray-600 mt-1 uppercase tracking-widest">— Create Your Perfect Setup —</p>
+           </div>
+   
+           {/* The 3D/Stage wrapper */}
+           <div className="relative w-full max-w-6xl aspect-video px-4">
+              {/* === LAYER 1: DESK (uses <img> with fixed height for predictable positioning) === */}
+              {deskItem ? (
+                 <div className="absolute bottom-0 left-1/3 -translate-x-1/2 w-[1000px] h-[350px] group">
+                   <img src={getProductImage(deskItem.product)} alt="Desk" className="w-full h-full object-contain object-bottom mix-blend-multiply" />
+                   <button onClick={() => removeFromCanvas(deskItem.product.id)} className="absolute top-[10%] right-[10%] w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity" style={{zIndex:99}}>✕</button>
+                 </div>
+              ) : (
+                 <div className="absolute bottom-[8%] left-1/2 -translate-x-1/2 w-[65%] h-[80px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm">
+                    <span className="bg-white px-4 py-2 rounded shadow-sm opacity-80">+ Pick a Desk from Furniture</span>
+                 </div>
+              )}
 
-         {/* The 3D/Stage wrapper */}
-         <div className="relative w-full max-w-5xl aspect-video mt-10">
-            {/* Floor perspective hint */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-[30%] bg-white rounded-[100%] shadow-[inset_0_-10px_20px_rgba(0,0,0,0.02)] -z-10 pointer-events-none" />
+              {/* === LAYER 2: MONITORS — sibling of desk, no z-index, no transform for proper blend === */}
+              {/* Desk is 400px tall, bottom-0. Tabletop ~35% from top = 260px from bottom */}
+              <div className="absolute pointer-events-none" style={{ bottom: '270px', left: 'calc(33% - 400px)', width: '800px', height: '300px' }}>
+                 {monitors.map((m, idx) => (
+                    <div key={m.product.id} className="absolute bottom-0 w-[280px] h-[260px] group pointer-events-auto" style={getMonitorPosition(idx, monitors.length)}>
+                       <img src={getProductImage(m.product)} alt="Monitor" className="w-full h-full object-contain object-bottom mix-blend-multiply pointer-events-none" />
+                       <button onClick={() => removeFromCanvas(m.product.id)} className="absolute top-0 right-0 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity" style={{zIndex:99}}>✕</button>
+                       {m.quantity > 1 && <div className="absolute -top-2 -left-2 w-6 h-6 bg-black text-white text-xs font-bold rounded-full flex items-center justify-center" style={{zIndex:99}}>{m.quantity}</div>}
+                    </div>
+                 ))}
+                 {monitors.length === 0 && deskItem && (
+                    <div className="absolute bottom-0 pointer-events-auto" style={{ left: 'calc(33% - 60px)' }}>
+                       <span className="text-gray-400 border border-dashed border-gray-300 bg-white/50 px-4 py-2 rounded-lg font-bold shadow-sm">+ Add Monitor!</span>
+                    </div>
+                 )}
+              </div>
 
-            {/* Stage: DESK */}
-            {deskItem ? (
-               <div className="absolute bottom-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[350px] z-10 group flex items-center justify-center">
-                 <Image src={deskItem.product.images[0]} alt="Desk" fill className="object-contain mix-blend-multiply" />
-                 <button onClick={() => removeFromCanvas(deskItem.product.id)} className="absolute -top-4 -right-4 w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 z-50 flex items-center justify-center shadow-md transition-opacity">✕</button>
-               </div>
-            ) : (
-               <div className="absolute bottom-[20%] left-1/2 -translate-x-1/2 w-[500px] h-[150px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 z-10 p-4 shadow-sm border-spacing-4">
-                  <span className="bg-white px-4 py-2 rounded shadow-sm opacity-80">+ Pick a Desk from Furniture</span>
-               </div>
-            )}
+              {/* === LAYER 3: ZONE BOXES — right side, matching actual categories === */}
+              <div className="absolute bottom-[2%] right-[2%] flex flex-col gap-1.5 pointer-events-none">
+                 {([
+                    { label: "Office Accessories", items: zoneOfficeAcc },
+                    { label: "Smart Home", items: zoneSmartHome },
+                    { label: "Audio & Video", items: zoneAudioVideo },
+                    { label: "Gaming", items: zoneGaming },
+                    { label: "Computer", items: zoneComputer },
+                    { label: "Health & Fitness", items: zoneHealthFitness },
+                 ] as const).map(({ label, items }) => (
+                    <div key={label} className="w-[240px] min-h-[75px] border-2 border-dashed border-gray-300/80 rounded-xl flex flex-wrap content-start items-center p-3 gap-3 bg-white/40 pointer-events-none">
+                       {items.length === 0 && <span className="w-full text-center text-gray-500 font-bold text-xs uppercase my-auto">+ {label}</span>}
+                       {items.map((acc) => (
+                          <div key={acc.product.id} className="relative w-12 h-12 pointer-events-none">
+                             <DraggableItem item={acc} className="w-full h-full group pointer-events-auto flex items-center justify-center">
+                               <img src={getProductImage(acc.product)} alt={acc.product.name} className="w-full h-full object-contain pointer-events-none" />
+                               <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); removeFromCanvas(acc.product.id); }} className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity text-[8px] hover:bg-red-600" style={{zIndex:99, transform: `scale(${1 / (acc.scale ?? 1)})`}}>✕</button>
+                               {acc.quantity > 1 && <div className="absolute -top-1 -left-1 w-4 h-4 bg-black text-white text-[8px] font-bold rounded-full flex items-center justify-center" style={{zIndex:99, transform: `scale(${1 / (acc.scale ?? 1)})`}}>{acc.quantity}</div>}
+                             </DraggableItem>
+                          </div>
+                       ))}
+                    </div>
+                 ))}
+              </div>
 
-            {/* Stage: MONITORS (sitting on desk) */}
-            <div className="absolute top-[25%] left-1/2 -translate-x-1/2 w-[600px] h-[300px] z-20 pointer-events-none">
-               {monitors.map((m, idx) => (
-                  <div key={m.product.id} className="absolute top-0 w-[280px] h-[250px] group pointer-events-auto flex items-center justify-center transition-all duration-300" style={getMonitorPosition(idx, monitors.length)}>
-                     <Image src={m.product.images[0]} alt="Monitor" fill className="object-contain mix-blend-multiply drop-shadow-sm" />
-                     <button onClick={() => removeFromCanvas(m.product.id)} className="absolute top-0 right-0 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 z-50 flex items-center justify-center shadow-md transition-opacity">✕</button>
-                     {/* Quantity badge if multiple of the exact same monitor */}
-                     {m.quantity > 1 && <div className="absolute -top-2 -left-2 w-6 h-6 bg-black text-white text-xs font-bold rounded-full flex items-center justify-center z-50">{m.quantity}</div>}
-                  </div>
-               ))}
-               {monitors.length === 0 && deskItem && (
-                  <div className="absolute top-[80px] left-1/2 -translate-x-1/2 pointer-events-auto">
-                     <span className="text-gray-400 border border-dashed border-gray-300 bg-white/50 px-4 py-2 rounded-lg font-bold shadow-sm">+ Add Monitor</span>
-                  </div>
-               )}
-            </div>
-
-            {/* Stage: ACCESSORIES (spread across front desk surface) */}
-            <div className="absolute bottom-[40%] left-1/2 -translate-x-1/2 w-[500px] h-[100px] z-30 pointer-events-none flex flex-wrap items-center justify-center gap-4">
-               {accessories.map((acc) => (
-                  <div key={acc.product.id} className="relative w-24 h-24 sm:w-32 sm:h-32 group pointer-events-auto flex items-center justify-center transition-transform hover:scale-110">
-                     <Image src={acc.product.images[0]} alt={acc.product.name} fill className="object-contain mix-blend-multiply" />
-                     <button onClick={() => removeFromCanvas(acc.product.id)} className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 z-50 flex items-center justify-center shadow-md transition-opacity text-[10px]">✕</button>
-                     {acc.quantity > 1 && <div className="absolute -top-1 -left-1 w-5 h-5 bg-black text-white text-[10px] font-bold rounded-full flex items-center justify-center z-50">{acc.quantity}</div>}
-                  </div>
-               ))}
-            </div>
-
-            {/* Stage: CHAIR (in front of desk) */}
-            {chairItem ? (
-               <div className="absolute bottom-[-10%] left-1/2 -translate-x-1/2 w-[350px] h-[450px] z-50 group flex items-end justify-center pointer-events-auto">
-                 <Image src={chairItem.product.images[0]} alt="Chair" fill className="object-contain mix-blend-multiply drop-shadow-xl" />
-                 <button onClick={() => removeFromCanvas(chairItem.product.id)} className="absolute top-1/4 right-[20%] w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 z-50 flex items-center justify-center shadow-md transition-opacity">✕</button>
-               </div>
-            ) : (
-               deskItem && (
-                  <div className="absolute bottom-[5%] left-1/2 -translate-x-1/2 w-[200px] h-[100px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 z-50 p-4 shadow-sm">
-                     <span className="bg-white px-3 py-1 rounded shadow-sm text-sm">+ Add Chair</span>
-                  </div>
-               )
-            )}
-         </div>
+              {/* === LAYER 4: CHAIR (in front of desk) === */}
+              {chairItem ? (
+                 <div className="absolute bottom-[-120px] flex items-end justify-center pointer-events-none" style={{ left: 'calc(20% - 210px)', width: '700px', height: '1000px' }}>
+                   <img src={getProductImage(chairItem.product)} alt="Chair" className="w-full h-full object-contain object-bottom mix-blend-multiply pointer-events-none" />
+                   <button onClick={() => removeFromCanvas(chairItem.product.id)} className="absolute top-[30%] left-[50%] w-8 h-8 bg-red-500 text-white rounded-full opacity-50 hover:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99, transform: 'translateX(-50%)'}}>✕</button>
+                 </div>
+              ) : (
+                 deskItem && (
+                    <div className="absolute bottom-[-120px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm" style={{ left: 'calc(33% - 125px)', width: '250px', height: '120px' }}>
+                       <span className="bg-white px-3 py-1 rounded shadow-sm text-sm">+ Add Chair</span>
+                    </div>
+                 )
+              )}
+           </div>
 
          {/* Bottom Action Footer */}
          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md rounded-full shadow-xl border border-gray-100 p-2 px-6 flex items-center gap-6 z-50">
@@ -162,7 +215,8 @@ export default function InteractiveCanvas() {
               </button>
             )}
          </div>
-      </main>
+        </main>
+      </DndContext>
     </div>
   );
 }

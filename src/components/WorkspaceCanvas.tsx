@@ -9,7 +9,7 @@ export default function WorkspaceCanvas() {
 
   return (
     <div
-      className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:h-[400px] bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm flex flex-col items-center justify-center p-8 transition-colors hover:border-gray-200"
+      className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:h-[450px] bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm flex flex-col items-center justify-center p-10 lg:p-14 transition-colors hover:border-gray-200"
       id="workspace-cta"
     >
       {/* Grid Pattern Background */}

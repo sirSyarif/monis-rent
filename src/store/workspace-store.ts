@@ -10,6 +10,8 @@ import { type CurrencyCode, getRentalMultiplier } from "@/lib/utils";
 export interface CanvasItem {
   product: Product;
   quantity: number;
+  position?: { x: number; y: number };
+  scale?: number;
 }
 
 interface WorkspaceState {
@@ -25,6 +27,8 @@ interface WorkspaceState {
   incrementQuantity: (productId: number) => void;
   decrementQuantity: (productId: number) => void;
   clearCanvas: () => void;
+  setItemPosition: (productId: number, position: { x: number; y: number }) => void;
+  setItemScale: (productId: number, scale: number) => void;
   
   isInCanvas: (productId: number) => boolean;
   getCanvasQuantity: (productId: number) => number;
@@ -104,7 +108,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         };
       }
       return { 
-        canvasItems: [...nextItems, { product, quantity: 1 }],
+        canvasItems: [...nextItems, { product, quantity: 1, position: { x: 0, y: 0 } }],
         lastAction: `Added ${product.name} to setup`,
       };
     });
@@ -140,6 +144,20 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         ),
       };
     }),
+
+  setItemPosition: (productId, position) =>
+    set((state) => ({
+      canvasItems: state.canvasItems.map((item) =>
+        item.product.id === productId ? { ...item, position } : item
+      ),
+    })),
+
+  setItemScale: (productId, scale) =>
+    set((state) => ({
+      canvasItems: state.canvasItems.map((item) =>
+        item.product.id === productId ? { ...item, scale } : item
+      ),
+    })),
 
   clearCanvas: () => set({ canvasItems: [] }),
 
@@ -190,7 +208,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     preset.productIds.forEach((pid) => {
       const productItem = ALL_PRODUCTS.find((p) => p.id === pid);
       if (productItem) {
-        newCanvasItems.push({ product: productItem, quantity: 1 });
+        newCanvasItems.push({ product: productItem, quantity: 1, position: { x: 0, y: 0 } });
       }
     });
 
