@@ -7,7 +7,7 @@ import CheckoutModal from "@/components/checkout/CheckoutModal";
 import Header from "@/components/layout/Header";
 import PresetTemplates from "@/components/layout/PresetTemplates";
 import ProductSelector from "@/components/product/ProductSelector";
-import SummaryPanel from "@/components/SummaryPanel";
+import SummaryPanel from "@/components/checkout/SummaryPanel";
 import WorkspaceCanvas from "@/components/builder/WorkspaceCanvas";
 
 import { useWorkspaceStore } from "@/store/workspace-store";

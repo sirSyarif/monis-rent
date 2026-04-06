@@ -16,7 +16,7 @@ import { ALL_PRODUCTS, CATEGORY_SLUGS, CATEGORY_LABELS, type Product } from "@/d
 
 import { formatPrice } from "@/lib/utils";
 
-import { DraggableItem } from "../DraggableItem";
+import { DraggableItem } from "./DraggableItem";
 
 export default function InteractiveCanvas() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
