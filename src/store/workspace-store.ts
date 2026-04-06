@@ -49,7 +49,6 @@ export interface PresetConfig {
   id: string;
   name: string;
   description: string;
-  emoji: string;
   productIds: number[];
 }
 
@@ -58,21 +57,18 @@ export const PRESETS: PresetConfig[] = [
     id: "essential",
     name: "Essential setup",
     description: "Essential workspace for focused minds",
-    emoji: "🧘",
     productIds: [104, 6, 28, 151],
   },
   {
     id: "multitasking",
     name: "Multitasking setup",
     description: "Dual monitor powerhouse for coders",
-    emoji: "💻",
     productIds: [5, 126, 6, 28, 8, 35, 16, 151],
   },
   {
     id: "individual",
     name: "Individual setup",
     description: "Balanced setup for growing teams",
-    emoji: "🚀",
     productIds: [63, 6, 7, 8, 9, 16],
   },
 ];
@@ -113,7 +109,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       return { 
         canvasItems: [...nextItems, { product, quantity: 1, position: { x: 0, y: 0 } }],
         lastAction: `Added ${product.name} to setup`,
-        activePresetId: null, // Customizing breaks preset
+        activePresetId: null,
       };
     });
   },

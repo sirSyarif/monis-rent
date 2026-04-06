@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+
 import { useWorkspaceStore } from "@/store/workspace-store";
 
 export default function WorkspaceCanvas() {

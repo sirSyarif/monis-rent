@@ -1,6 +1,7 @@
 "use client";
 
 import { useWorkspaceStore } from "@/store/workspace-store";
+
 import { formatPrice } from "@/lib/utils";
 
 const DURATION_OPTIONS = [

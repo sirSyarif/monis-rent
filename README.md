@@ -47,4 +47,8 @@
 - Create PRD about this project for task breakdown and what to do next.
 - Duplicate [Monis](https://my.monis.rent/categories/monitors/bali) style and theme.
 
+## 📝 Notes
+
+- Using mix-blend-multiply for product images to make it blend with the background. (It create the product look fade). Because i cant remove every image background manually, since i used real product from [Monis](https://my.monis.rent/categories/monitors/bali).
+
 ---

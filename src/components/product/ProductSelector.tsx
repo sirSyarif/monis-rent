@@ -1,8 +1,11 @@
 "use client";
 
 import Image from "next/image";
+
 import { useWorkspaceStore } from "@/store/workspace-store";
+
 import { type Product, getProductsByCategory } from "@/data/products";
+
 import { formatPrice, type CurrencyCode } from "@/lib/utils";
 
 function ProductCard({

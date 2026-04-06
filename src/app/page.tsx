@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
-import Header from "@/components/Header";
-import CategoryBar from "@/components/CategoryBar";
-import ProductSelector from "@/components/ProductSelector";
+
+import CategoryBar from "@/components/product/CategoryBar";
+import CheckoutModal from "@/components/checkout/CheckoutModal";
+import Header from "@/components/layout/Header";
+import PresetTemplates from "@/components/layout/PresetTemplates";
+import ProductSelector from "@/components/product/ProductSelector";
 import SummaryPanel from "@/components/SummaryPanel";
-import WorkspaceCanvas from "@/components/WorkspaceCanvas";
-import PresetTemplates from "@/components/PresetTemplates";
-import CheckoutModal from "@/components/CheckoutModal";
+import WorkspaceCanvas from "@/components/builder/WorkspaceCanvas";
+
 import { useWorkspaceStore } from "@/store/workspace-store";
 
 export default function Home() {

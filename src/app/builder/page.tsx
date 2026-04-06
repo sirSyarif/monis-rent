@@ -1,6 +1,6 @@
-import Header from "@/components/Header";
-import InteractiveCanvas from "@/components/InteractiveCanvas";
-import CheckoutModal from "@/components/CheckoutModal";
+import Header from "@/components/layout/Header";
+import InteractiveCanvas from "@/components/builder/InteractiveCanvas";
+import CheckoutModal from "@/components/checkout/CheckoutModal";
 
 export default function BuilderPage() {
   return (

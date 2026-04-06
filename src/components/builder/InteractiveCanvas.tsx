@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useWorkspaceStore, PRESETS } from "@/store/workspace-store";
-import { ALL_PRODUCTS, CATEGORY_SLUGS, CATEGORY_LABELS, type Product } from "@/data/products";
 import Image from "next/image";
-import { formatPrice } from "@/lib/utils";
 import { 
   DndContext, 
   DragEndEvent, 
@@ -12,7 +9,14 @@ import {
   useSensor, 
   useSensors 
 } from "@dnd-kit/core";
-import { DraggableItem } from "./DraggableItem";
+
+import { useWorkspaceStore, PRESETS } from "@/store/workspace-store";
+
+import { ALL_PRODUCTS, CATEGORY_SLUGS, CATEGORY_LABELS, type Product } from "@/data/products";
+
+import { formatPrice } from "@/lib/utils";
+
+import { DraggableItem } from "../DraggableItem";
 
 export default function InteractiveCanvas() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);

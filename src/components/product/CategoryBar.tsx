@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+
 import { useWorkspaceStore } from "@/store/workspace-store";
+
 import { CATEGORY_SLUGS, CATEGORY_LABELS } from "@/data/products";
 
 export default function CategoryBar() {

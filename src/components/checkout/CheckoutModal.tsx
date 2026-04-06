@@ -1,6 +1,7 @@
 "use client";
 
 import { useWorkspaceStore } from "@/store/workspace-store";
+
 import { formatPrice } from "@/lib/utils";
 
 export default function CheckoutModal() {
@@ -16,7 +17,6 @@ export default function CheckoutModal() {
 
   const monthlyTotal = getMonthlyTotal();
   const discountedTotal = getDiscountedTotal();
-  const hasMultipleItems = canvasItems.length > 1;
 
   if (!checkoutOpen) return null;
 

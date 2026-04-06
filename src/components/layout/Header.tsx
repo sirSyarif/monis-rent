@@ -1,6 +1,7 @@
 "use client";
 
 import { useWorkspaceStore } from "@/store/workspace-store";
+
 import type { CurrencyCode } from "@/lib/utils";
 
 const currencies: { code: CurrencyCode; flag: string; label: string }[] = [
