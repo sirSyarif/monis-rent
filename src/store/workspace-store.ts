@@ -23,7 +23,7 @@ interface WorkspaceState {
   lastAction: string | null;
   activePresetId: string | null;
 
-  addToCanvas: (product: Product) => void;
+  addToCanvas: (product: Product, position?: { x: number; y: number }) => void;
   removeFromCanvas: (productId: number) => void;
   incrementQuantity: (productId: number) => void;
   decrementQuantity: (productId: number) => void;
@@ -82,7 +82,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   lastAction: null,
   activePresetId: null,
 
-  addToCanvas: (product) => {
+  addToCanvas: (product, position) => {
     const isDesk = product.slug.includes("desk") || product.tags?.some(t => t.name.toLowerCase() === "desk") || (product.primaryCategory === "furniture" && product.name.toLowerCase().includes("desk"));
     const isChair = product.slug.includes("chair") || product.tags?.some(t => t.name.toLowerCase() === "chair") || (product.primaryCategory === "furniture" && product.name.toLowerCase().includes("chair"));
     
@@ -100,14 +100,14 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         return {
           canvasItems: nextItems.map((item) =>
             item.product.id === product.id
-              ? { ...item, quantity: item.quantity + 1 }
+              ? { ...item, quantity: item.quantity + 1, position: position || item.position }
               : item
           ),
-          lastAction: `Added ${product.name} to setup`,
+          lastAction: `Added another ${product.name}`,
         };
       }
       return { 
-        canvasItems: [...nextItems, { product, quantity: 1, position: { x: 0, y: 0 } }],
+        canvasItems: [...nextItems, { product, quantity: 1, position: position || { x: 0, y: 0 } }],
         lastAction: `Added ${product.name} to setup`,
         activePresetId: null,
       };
