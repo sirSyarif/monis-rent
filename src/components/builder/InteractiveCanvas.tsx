@@ -226,12 +226,12 @@ export default function InteractiveCanvas() {
                  </div>
               ) : (
                  <div 
-                  className="absolute bottom-[8%] left-1/3 -translate-x-1/2 w-[65%] h-[80px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm" 
+                  className="absolute bottom-[8%] left-1/3 -translate-x-1/2 w-[65%] h-[80px] border-2 border-dashed border-gray-400 rounded-xl flex items-center justify-center text-gray-900 font-bold bg-white/70 p-4 shadow-md cursor-pointer hover:bg-white/90 transition-colors" 
                   onClick={() => {
                      setIsSidebarOpen(true)
                      setActiveCategory('furniture')
                   }}>
-                    <span className="bg-white px-4 py-2 rounded shadow-sm opacity-80">+ Pick a Desk from Furniture</span>
+                    <span className="bg-white px-5 py-2.5 rounded-full shadow-sm border border-gray-100">+ Pick a Desk from Furniture</span>
                  </div>
               )}
 
@@ -246,13 +246,13 @@ export default function InteractiveCanvas() {
                  ))}
                  {monitors.length === 0 && deskItem && (
                     <div 
-                     className="absolute bottom-20 pointer-events-auto" 
+                     className="absolute bottom-20 pointer-events-auto cursor-pointer group" 
                      style={{ left: 'calc(33% - 60px)' }}
                      onClick={() => {
                         setIsSidebarOpen(true)
                         setActiveCategory('monitors')
                      }}>
-                       <span className="text-gray-400 border border-dashed border-gray-300 bg-white/50 px-4 py-2 rounded-lg font-bold shadow-sm">+ Add Monitor!</span>
+                       <span className="text-gray-900 border border-dashed border-gray-400 bg-white/70 px-5 py-2.5 rounded-xl font-extrabold shadow-md hover:bg-white/90 transition-colors inline-block">+ Add Monitor!</span>
                     </div>
                  )}
               </div>
@@ -267,20 +267,29 @@ export default function InteractiveCanvas() {
                      { label: "Computer", items: zoneComputer, key: 'computer' },
                      { label: "Health & Fitness", items: zoneHealthFitness, key: 'health-and-fitness' },
                   ] as const).map(({ label, items, key }) => (
-                    <div key={label} className="w-[240px] min-h-[75px] border-2 border-dashed border-gray-300/80 rounded-xl flex flex-wrap content-start items-center p-3 gap-3 bg-white/40 pointer-events-auto" onClick={() => {
+                    <div key={label} className="w-[240px] min-h-[75px] border-2 border-dashed border-gray-400/80 rounded-xl flex flex-col justify-center items-center p-3 bg-white/60 pointer-events-auto cursor-pointer hover:bg-white/80 transition-all group" onClick={() => {
                      setIsSidebarOpen(true)
                      setActiveCategory(key as any)
                     }}>
-                       {items.length === 0 && <span className="w-full text-center text-gray-500 font-bold text-xs uppercase my-auto">+ {label}</span>}
-                       {items.map((acc) => (
-                          <div key={acc.product.id} className="relative w-12 h-12 pointer-events-none">
-                             <DraggableItem item={acc} className="w-full h-full group pointer-events-auto flex items-center justify-center">
-                               <img src={getProductImage(acc.product)} alt={acc.product.name} className="w-full h-full object-contain pointer-events-none" />
-                               <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); removeFromCanvas(acc.product.id); }} className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity text-[8px] hover:bg-red-600" style={{zIndex:99, transform: `scale(${1 / (acc.scale ?? 1)})`}}>✕</button>
-                               {acc.quantity > 1 && <div className="absolute -top-1 -left-1 w-4 h-4 bg-black text-white text-[8px] font-bold rounded-full flex items-center justify-center" style={{zIndex:99, transform: `scale(${1 / (acc.scale ?? 1)})`}}>{acc.quantity}</div>}
-                             </DraggableItem>
-                          </div>
-                       ))}
+                       {items.length === 0 && (
+                        <div className="flex flex-col items-center">
+                          <span className="text-gray-900 font-extrabold text-[10px] sm:text-xs uppercase tracking-tight">+ Add {label}</span>
+                          <span className="text-[9px] text-gray-600 font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity text-center leading-none">
+                            (Drag items from catalog)
+                          </span>
+                        </div>
+                       )}
+                       <div className="flex flex-wrap content-start items-center gap-3">
+                        {items.map((acc) => (
+                           <div key={acc.product.id} className="relative w-12 h-12 pointer-events-none">
+                              <DraggableItem item={acc} className="w-full h-full group/item pointer-events-auto flex items-center justify-center">
+                                <img src={getProductImage(acc.product)} alt={acc.product.name} className="w-full h-full object-contain pointer-events-none" />
+                                <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); removeFromCanvas(acc.product.id); }} className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full opacity-0 group-hover/item:opacity-100 flex items-center justify-center shadow-md transition-opacity text-[8px] hover:bg-red-600" style={{zIndex:99, transform: `scale(${1 / (acc.scale ?? 1)})`}}>✕</button>
+                                {acc.quantity > 1 && <div className="absolute -top-1 -left-1 w-4 h-4 bg-black text-white text-[8px] font-bold rounded-full flex items-center justify-center" style={{zIndex:99, transform: `scale(${1 / (acc.scale ?? 1)})`}}>{acc.quantity}</div>}
+                              </DraggableItem>
+                           </div>
+                        ))}
+                       </div>
                     </div>
                   ))}
                </div>
@@ -289,20 +298,20 @@ export default function InteractiveCanvas() {
               {chairItem ? (
                  <div className="absolute bottom-[-120px] flex items-end justify-center pointer-events-none" style={{ left: 'calc(20% - 210px)', width: '700px', height: '1000px' }}>
                    <img src={getProductImage(chairItem.product)} alt="Chair" className="w-full h-full object-contain object-bottom mix-blend-multiply pointer-events-none" />
-                    <div className="absolute bottom-[100px] w-[250px] h-[250px] pointer-events-auto group flex justify-center items-center">
-                       <button onClick={() => removeFromCanvas(chairItem.product.id)} className="w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99}}>✕</button>
+                    <div className="absolute bottom-[100px] w-[250px] h-[250px] pointer-events-auto group/chair flex justify-center items-center">
+                       <button onClick={() => removeFromCanvas(chairItem.product.id)} className="w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover/chair:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99}}>✕</button>
                     </div>
                  </div>
               ) : (
                  deskItem && (
                     <div 
-                     className="absolute bottom-[-120px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm" 
+                     className="absolute bottom-[-120px] border-2 border-dashed border-gray-400 rounded-xl flex items-center justify-center text-black font-extrabold bg-white/70 p-4 shadow-md cursor-pointer hover:bg-white/90 transition-colors" 
                      style={{ left: 'calc(33% - 125px)', width: '250px', height: '120px' }}
                      onClick={() => {
                         setIsSidebarOpen(true)
                         setActiveCategory('furniture')
                      }}>
-                       <span className="bg-white px-3 py-1 rounded shadow-sm text-sm">+ Add Chair</span>
+                       <span className="bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100">+ Add Chair</span>
                     </div>
                  )
               )}
