@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Monis.rent Interactive Workspace Builder
 
-## Getting Started
+## 🚀 Key Features
+- **Interactive Workspace**: Drag and drop equipment (monitors, standing desks, ergonomic chairs) onto a virtual workspace.
+<img src="https://i.ibb.co.com/Kxrj2PJZ/image-2026-04-06-073552143.png" alt="image-2026-04-06-073552143" border="0">
 
-First, run the development server:
+- **Instant Apply Presets**: Instantly apply professionally curated workspace templates
+<img src="https://i.ibb.co.com/ns2QHBKg/image-2026-04-06-073432320.png" alt="image-2026-04-06-073432320" border="0">
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Responsive**: A seamless mobile experience with a dedicated sliding equipment drawer and horizontal-scrollable canvas.
+<img src="https://i.ibb.co.com/hFNH7SJS/image-2026-04-06-073635921.png" alt="image 2026 04 06 073635921" border="0">
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **One Theme**: Recreate [Monis](https://my.monis.rent/categories/monitors/bali) to be included inside builder with simple home decoration.
+<img src="https://i.ibb.co.com/prZd6r9N/image-2026-04-06-073716573.png" alt="image-2026-04-06-073716573" border="0">
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Checkout & Summary**: Checkout and summary about added product.
+<img src="https://i.ibb.co.com/JRL3jYHN/image-2026-04-06-073900009.png" alt="image 2026 04 06 073900009" border="0">
+<img src="https://i.ibb.co.com/0psB4vfK/image-2026-04-06-073921176.png" alt="image 2026 04 06 073921176" border="0">
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🛠️ Tech Stack
 
-## Learn More
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **State Management**: [Zustand](https://github.com/pmndrs/zustand)
+- **Drag & Drop**: [@dnd-kit/core](https://dnd-kit.com/)
+- **Icons & Assets**: Custom SVG icons and mix-blend-multiply images for realistic lighting.
+- **Apps & IDE**: Antigravity with Claude Opus and ChatGPT.
 
-To learn more about Next.js, take a look at the following resources:
+## 📂 Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/app/`: Next.js App Router pages and layouts.
+- `src/components/`: Reusable UI components (Canvas, ProductSelector, PresetTemplates).
+- `src/store/`: Zustand state management for workspace state and persistence.
+- `src/data/`: Product catalog and configuration data.
+- `public/`: Static assets including high-quality product renders.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📦 Getting Started
 
-## Deploy on Vercel
+- Scrap the data from [Monis](https://my.monis.rent/categories/monitors/bali) (See network tab and analyze json file).
+- Generate JSON data into my own list for data manipulation.
+- Create PRD about this project for task breakdown and what to do next.
+- Duplicate [Monis](https://my.monis.rent/categories/monitors/bali) style and theme.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---

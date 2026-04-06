@@ -1,13 +1,30 @@
 "use client";
 
+import { useState } from "react";
 import { useWorkspaceStore, PRESETS } from "@/store/workspace-store";
 import { ALL_PRODUCTS, CATEGORY_SLUGS, CATEGORY_LABELS, type Product } from "@/data/products";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
-import { DndContext, DragEndEvent } from "@dnd-kit/core";
+import { 
+  DndContext, 
+  DragEndEvent, 
+  PointerSensor, 
+  useSensor, 
+  useSensors 
+} from "@dnd-kit/core";
 import { DraggableItem } from "./DraggableItem";
 
 export default function InteractiveCanvas() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  );
+
   const { canvasItems, addToCanvas, removeFromCanvas, activeCategory, setActiveCategory, currency, setCheckoutOpen, setItemPosition, activePresetId, applyPreset, clearCanvas } = useWorkspaceStore();
 
   const handleAddItem = (product: Product) => {
@@ -68,13 +85,19 @@ export default function InteractiveCanvas() {
    };
 
   return (
-    <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-page border-t border-gray-100">
-      {/* Left Sidebar Catalog */}
-      <aside className="w-80 bg-white border-r border-gray-100 flex flex-col shrink-0 z-50 shadow-sm">
-         <div className="p-4 border-b border-gray-100">
-           <h2 className="text-lg font-bold text-gray-900">Add Equipment</h2>
-           <p className="text-xs text-gray-500">Pick items to build your workspace</p>
-         </div>
+    <div className="flex h-[calc(100vh-64px)] overflow-hidden bg-page border-t border-gray-100 relative">
+      
+      {/* Sidebar Overlay Drawer */}
+      <div className={`absolute inset-0 z-[200] transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+        <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setIsSidebarOpen(false)} />
+        <aside className={`absolute top-0 left-0 bottom-0 w-[320px] sm:w-[380px] bg-white border-r border-gray-100 flex flex-col shadow-2xl transition-transform duration-300 transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="p-4 border-b border-gray-100 flex justify-between items-center">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Add Equipment</h2>
+              <p className="text-xs text-gray-500">Pick items to build your workspace</p>
+            </div>
+            <button onClick={() => setIsSidebarOpen(false)} className="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex justify-center items-center font-bold hover:bg-gray-200 hover:text-black">✕</button>
+          </div>
 
          {/* Categories Tab Selector */}
          <div className="flex overflow-x-auto p-2 pb-3 gap-1 border-b border-gray-100 shrink-0 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full">
@@ -116,36 +139,81 @@ export default function InteractiveCanvas() {
             )}
          </div>
       </aside>
+    </div>
 
       {/* Main Studio Canvas Configurator */}
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext sensors={sensors} onDragEnd={handleDragEnd} autoScroll={false}>
         <main 
-          className="relative flex-1 overflow-hidden flex flex-col items-center justify-end"
+          className="relative flex-1 overflow-hidden"
           style={{ 
              backgroundImage: "url('/images/canvas/workshop_background-1.png')", 
              backgroundSize: "cover", 
-             backgroundPosition: "center" 
+             backgroundPosition: "center"
           }}
         >
-           {/* Floating Package Selector */}
-           <div className="absolute top-8 left-1/2 -translate-x-1/2 z-[100] bg-white rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-gray-100 flex items-center px-16 py-4 gap-16 font-medium text-sm text-gray-700 pointer-events-auto transition-all">
-              {PRESETS.map((preset) => {
-                const isActive = activePresetId === preset.id;
-                return (
-                  <button 
-                    key={preset.id} 
-                    onClick={() => applyPreset(preset)}
-                    className={`relative whitespace-nowrap transition-colors ${isActive ? 'text-[#60A5FA]' : 'hover:text-gray-900'}`}
-                  >
-                    {preset.name}
-                    {isActive && <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#60A5FA] rounded-full" />}
-                  </button>
-                );
-              })}
+           {/* === FIXED UI LAYER === */}
+           <div className="absolute inset-0 z-[100] pointer-events-none">
+             
+             {/* Unified Top Command Bar */}
+             <div className="absolute inset-x-0 top-4 sm:top-8 px-4 flex items-center justify-between sm:justify-center gap-2 sm:gap-0">
+                
+                {/* Main Hamburger Drawer Toggle */}
+                <button 
+                  onClick={() => setIsSidebarOpen(true)}
+                  className="sm:absolute sm:left-4 md:left-8 shrink-0 bg-white text-gray-900 font-bold p-3 sm:px-5 sm:py-3.5 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-gray-100 flex items-center gap-2 pointer-events-auto hover:bg-gray-50 transition-colors"
+                  aria-label="Open Equipment Catalog"
+                >
+                  <span className="text-xl sm:text-lg leading-none">☰</span>
+                  <span className="text-sm hidden sm:inline tracking-tight">Equipment Catalog</span>
+                </button>
+
+                {/* Floating Package Selector */}
+                <div className="flex-1 sm:flex-none bg-white rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-gray-100 flex items-center px-4 sm:px-12 py-3 sm:py-3.5 gap-6 sm:gap-12 font-medium text-[11px] sm:text-[13px] text-gray-700 pointer-events-auto transition-all overflow-x-auto scrollbar-hide">
+                   {PRESETS.map((preset) => {
+                     const isActive = activePresetId === preset.id;
+                     return (
+                       <button 
+                         key={preset.id} 
+                         onClick={() => applyPreset(preset)}
+                         className={`relative whitespace-nowrap transition-colors py-0.5 ${isActive ? 'text-[#60A5FA]' : 'hover:text-gray-900'}`}
+                       >
+                         {preset.name}
+                         {isActive && <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 sm:w-1.5 sm:h-1.5 bg-[#60A5FA] rounded-full" />}
+                       </button>
+                     );
+                   })}
+                </div>
+             </div>
+
+               {/* Bottom Action Footer */}
+               <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.15)] border border-gray-100 p-1.5 sm:p-2 pr-1.5 sm:pr-2 flex items-center gap-2 sm:gap-6 pointer-events-auto transition-all w-max max-w-[95vw]">
+                  <div className="pl-4 sm:pl-6 text-[11px] sm:text-sm font-extrabold text-gray-900 flex flex-col sm:flex-row sm:items-center leading-tight">
+                     <span className="whitespace-nowrap">{canvasItems.length} Items</span>
+                     <span className="sm:ml-1 hidden sm:inline">Selected</span>
+                  </div>
+
+                  {canvasItems.length > 0 && (
+                    <button onClick={clearCanvas} className="text-[9px] sm:text-[10px] uppercase font-black text-red-500 hover:text-red-700 hover:bg-red-100 px-3 py-2 sm:py-2.5 rounded-full transition-colors">
+                       RESET
+                    </button>
+                  )}
+
+                  {canvasItems.length > 0 && (
+                    <button 
+                      onClick={() => setCheckoutOpen(true)} 
+                      className="bg-black text-white w-16 h-16 sm:w-auto sm:h-auto sm:py-3 sm:px-10 rounded-full shadow-lg flex flex-col items-center justify-center sm:block animate-fade-in text-[9px] sm:text-sm font-black uppercase tracking-tighter sm:tracking-widest leading-[1.1] sm:leading-normal"
+                    >
+                       <span className="sm:hidden">RENT?</span>
+                       <span className="hidden sm:inline">Ready to Rent?</span>
+                    </button>
+                  )}
+               </div>
            </div>
    
-           {/* The 3D/Stage wrapper */}
-           <div className="relative w-full max-w-6xl aspect-video px-4">
+           {/* === SCROLLABLE CANVAS LAYER === */}
+           <div className="absolute inset-0 overflow-x-auto overflow-y-hidden flex flex-col justify-end custom-scrollbar">
+              {/* The 3D/Stage wrapper */}
+              <div className="relative min-w-[1200px] w-full max-w-[1600px] h-full mx-auto">
               {/* === LAYER 1: DESK (uses <img> with fixed height for predictable positioning) === */}
               {deskItem ? (
                  <div className="absolute bottom-0 left-1/3 -translate-x-1/2 w-[1000px] h-[350px] group">
@@ -204,10 +272,10 @@ export default function InteractiveCanvas() {
               {chairItem ? (
                  <div className="absolute bottom-[-120px] flex items-end justify-center pointer-events-none" style={{ left: 'calc(20% - 210px)', width: '700px', height: '1000px' }}>
                    <img src={getProductImage(chairItem.product)} alt="Chair" className="w-full h-full object-contain object-bottom mix-blend-multiply pointer-events-none" />
-                   {/* Focused hitbox for the chair seat that doesn't overlap the desk items above it */}
-                   <div className="absolute bottom-[100px] w-[250px] h-[250px] pointer-events-auto group flex justify-center items-center">
-                      <button onClick={() => removeFromCanvas(chairItem.product.id)} className="w-10 h-10 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99}}>✕</button>
-                   </div>
+                    {/* Focused hitbox for the chair seat that doesn't overlap the desk items above it */}
+                    <div className="absolute bottom-[100px] w-[250px] h-[250px] pointer-events-auto group flex justify-center items-center">
+                       <button onClick={() => removeFromCanvas(chairItem.product.id)} className="w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99}}>✕</button>
+                    </div>
                  </div>
               ) : (
                  deskItem && (
@@ -218,22 +286,7 @@ export default function InteractiveCanvas() {
               )}
            </div>
 
-          {/* Bottom Action Footer */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md rounded-full shadow-xl border border-gray-100 p-2 px-6 flex items-center gap-6 z-50">
-             <div className="text-sm font-bold text-gray-900 flex items-center">
-                {canvasItems.length} Items Selected
-                {canvasItems.length > 0 && (
-                  <button onClick={clearCanvas} className="ml-4 text-[10px] uppercase font-bold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-full transition-colors">
-                     Reset
-                  </button>
-                )}
-             </div>
-            {canvasItems.length > 0 && (
-              <button onClick={() => setCheckoutOpen(true)} className="btn-primary py-2 px-8 shadow-md animate-fade-in text-sm uppercase tracking-wide">
-                 Ready to Rent?
-              </button>
-            )}
-         </div>
+           </div>
         </main>
       </DndContext>
     </div>
