@@ -225,13 +225,17 @@ export default function InteractiveCanvas() {
                    <button onClick={() => removeFromCanvas(deskItem.product.id)} className="absolute top-[10%] right-[10%] w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity" style={{zIndex:99}}>✕</button>
                  </div>
               ) : (
-                 <div className="absolute bottom-[8%] left-1/3 -translate-x-1/2 w-[65%] h-[80px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm">
+                 <div 
+                  className="absolute bottom-[8%] left-1/3 -translate-x-1/2 w-[65%] h-[80px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm" 
+                  onClick={() => {
+                     setIsSidebarOpen(true)
+                     setActiveCategory('furniture')
+                  }}>
                     <span className="bg-white px-4 py-2 rounded shadow-sm opacity-80">+ Pick a Desk from Furniture</span>
                  </div>
               )}
 
               {/* === LAYER 2: MONITORS — sibling of desk, no z-index, no transform for proper blend === */}
-              {/* Desk is 400px tall, bottom-0. Tabletop ~35% from top = 260px from bottom */}
               <div className="absolute pointer-events-none" style={{ bottom: '270px', left: 'calc(33% - 400px)', width: '800px', height: '300px' }}>
                  {monitors.map((m, idx) => (
                     <div key={m.product.id} className="absolute bottom-0 w-[280px] h-[260px] group pointer-events-auto" style={getMonitorPosition(idx, monitors.length)}>
@@ -241,23 +245,32 @@ export default function InteractiveCanvas() {
                     </div>
                  ))}
                  {monitors.length === 0 && deskItem && (
-                    <div className="absolute bottom-20 pointer-events-auto" style={{ left: 'calc(33% - 60px)' }}>
+                    <div 
+                     className="absolute bottom-20 pointer-events-auto" 
+                     style={{ left: 'calc(33% - 60px)' }}
+                     onClick={() => {
+                        setIsSidebarOpen(true)
+                        setActiveCategory('monitors')
+                     }}>
                        <span className="text-gray-400 border border-dashed border-gray-300 bg-white/50 px-4 py-2 rounded-lg font-bold shadow-sm">+ Add Monitor!</span>
                     </div>
                  )}
               </div>
 
-              {/* === LAYER 3: ZONE BOXES — right side, matching actual categories === */}
-              <div className="absolute bottom-[2%] right-[2%] flex flex-col gap-1.5 pointer-events-none">
-                 {([
-                    { label: "Office Accessories", items: zoneOfficeAcc },
-                    { label: "Smart Home", items: zoneSmartHome },
-                    { label: "Audio & Video", items: zoneAudioVideo },
-                    { label: "Gaming", items: zoneGaming },
-                    { label: "Computer", items: zoneComputer },
-                    { label: "Health & Fitness", items: zoneHealthFitness },
-                 ] as const).map(({ label, items }) => (
-                    <div key={label} className="w-[240px] min-h-[75px] border-2 border-dashed border-gray-300/80 rounded-xl flex flex-wrap content-start items-center p-3 gap-3 bg-white/40 pointer-events-none">
+               {/* === LAYER 3: ZONE BOXES — right side, matching actual categories === */}
+               <div className="absolute bottom-[2%] right-[2%] flex flex-col gap-1.5 pointer-events-none">
+                  {([
+                     { label: "Office Accessories", items: zoneOfficeAcc, key: 'office-accessories' },
+                     { label: "Smart Home", items: zoneSmartHome, key: 'smart-home' },
+                     { label: "Audio & Video", items: zoneAudioVideo, key: 'audio-and-video' },
+                     { label: "Gaming", items: zoneGaming, key: 'gaming' },
+                     { label: "Computer", items: zoneComputer, key: 'computer' },
+                     { label: "Health & Fitness", items: zoneHealthFitness, key: 'health-and-fitness' },
+                  ] as const).map(({ label, items, key }) => (
+                    <div key={label} className="w-[240px] min-h-[75px] border-2 border-dashed border-gray-300/80 rounded-xl flex flex-wrap content-start items-center p-3 gap-3 bg-white/40 pointer-events-auto" onClick={() => {
+                     setIsSidebarOpen(true)
+                     setActiveCategory(key as any)
+                    }}>
                        {items.length === 0 && <span className="w-full text-center text-gray-500 font-bold text-xs uppercase my-auto">+ {label}</span>}
                        {items.map((acc) => (
                           <div key={acc.product.id} className="relative w-12 h-12 pointer-events-none">
@@ -269,21 +282,26 @@ export default function InteractiveCanvas() {
                           </div>
                        ))}
                     </div>
-                 ))}
-              </div>
+                  ))}
+               </div>
 
               {/* === LAYER 4: CHAIR (in front of desk) === */}
               {chairItem ? (
                  <div className="absolute bottom-[-120px] flex items-end justify-center pointer-events-none" style={{ left: 'calc(20% - 210px)', width: '700px', height: '1000px' }}>
                    <img src={getProductImage(chairItem.product)} alt="Chair" className="w-full h-full object-contain object-bottom mix-blend-multiply pointer-events-none" />
-                    {/* Focused hitbox for the chair seat that doesn't overlap the desk items above it */}
                     <div className="absolute bottom-[100px] w-[250px] h-[250px] pointer-events-auto group flex justify-center items-center">
                        <button onClick={() => removeFromCanvas(chairItem.product.id)} className="w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center shadow-md transition-opacity pointer-events-auto" style={{zIndex:99}}>✕</button>
                     </div>
                  </div>
               ) : (
                  deskItem && (
-                    <div className="absolute bottom-[-120px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm" style={{ left: 'calc(33% - 125px)', width: '250px', height: '120px' }}>
+                    <div 
+                     className="absolute bottom-[-120px] border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center text-gray-400 font-bold bg-white/50 p-4 shadow-sm" 
+                     style={{ left: 'calc(33% - 125px)', width: '250px', height: '120px' }}
+                     onClick={() => {
+                        setIsSidebarOpen(true)
+                        setActiveCategory('furniture')
+                     }}>
                        <span className="bg-white px-3 py-1 rounded shadow-sm text-sm">+ Add Chair</span>
                     </div>
                  )

@@ -3904,7 +3904,43 @@ export const ALL_PRODUCTS: Product[] = [
     "primaryCategory": "computer",
     "canvasImage": "/images/canvas/apple-mac-studio.png",
     "addedToCanvas": false
-  }
+  },
+  {
+    "id": 125,
+    "documentId": "g4xgoj0a7no53q3sltc633ck",
+    "name": "Ergonomic Office Chair Pink",
+    "slug": "ergonomic-office-chair-pink",
+    "sale": 20,
+    "description": "Breathable mesh back, high-density molded foam seat, 4D adjustable armrests, adjustable headrest, height-adjustable lumbar support, multi-angle reclining backrest with lock, retractable leg rest, smooth 60mm silent casters, reinforced 5-star metal base, built-in coat hanger.",
+    "weeklyPrice": 12,
+    "monthlyPrice": 28,
+    "overOneMonthWeeklyPrice": 7,
+    "images": [
+      "https://fantech.id/cdn/shop/files/e8e1e719.png?v=1750738132&width=823"
+    ],
+    "categories": [
+      {
+        "id": 2,
+        "name": "Furniture",
+        "slug": "furniture"
+      }
+    ],
+    "tags": [
+      {
+        "id": 7,
+        "name": "Chair"
+      }
+    ],
+    "brand": {
+      "id": 9,
+      "name": "Fantech",
+      "slug": "fantech"
+    },
+    "variants": [],
+    "primaryCategory": "furniture",
+    "canvasImage": "/images/canvas/ergonomic-office-chair.png",
+    "addedToCanvas": false
+  },
 ];
 
 export const CATEGORY_SLUGS = ["monitors","office-accessories","smart-home","gaming","health-and-fitness","audio-and-video","furniture","computer"] as const;

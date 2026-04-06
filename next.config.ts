@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
         hostname: "strapi.monis.rent",
         pathname: "/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "fantech.id",
+        pathname: "/**",
+      },
     ],
   },
 };
