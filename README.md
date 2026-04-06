@@ -17,6 +17,12 @@
 <img src="https://i.ibb.co.com/JRL3jYHN/image-2026-04-06-073900009.png" alt="image 2026 04 06 073900009" border="0">
 <img src="https://i.ibb.co.com/0psB4vfK/image-2026-04-06-073921176.png" alt="image 2026 04 06 073921176" border="0">
 
+- **Multi Price using Rate**: Dynamic pricing rate using static rate conversion, and fully integrated into product price.
+<img src="https://i.ibb.co.com/C3Rx3tsP/image-2026-04-06-074209589.png" alt="image 2026 04 06 074209589" border="0">
+
+- **Real Product**: Using available JSON directly from [Monis](https://my.monis.rent/categories/monitors/bali).
+
+
 ## 🛠️ Tech Stack
 
 - **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
